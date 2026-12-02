@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мовний тренажер, 2 клас</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: дружній, спокійний, як добра вчителька
+   IDEA: сторінка шкільного зошита в лінійку з червоними полями
+   PICTURE: велике слово «написане» на рядку зошита, під ним кнопки-відповіді
+   COLOUR and TYPE: білий папір, синє чорнило, червоні поля, жовта зірочка; Nunito
+   LAYOUT: вкладки-розділи зверху, одна картка-завдання в центрі, рахунок над нею */
+:root{color-scheme:light;--bg:#f4f7ff;--paper:#fff;--ink:#16213e;--blue:#2348d8;--line:#d9e3ff;--red:#e0413a;--green:#16955a;--sun:#ffc928;--soft:#eef2ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--blue);color:#fff;padding:18px max(4vw,14px) 0}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;max-width:900px;margin:0 auto}
+h1{margin:0;font-size:clamp(24px,4.5vw,34px);font-weight:900;line-height:1.1}
+.score{display:flex;gap:12px;align-items:center;font-weight:800;font-size:16px;background:rgba(255,255,255,.15);padding:6px 12px;border-radius:999px}
+.score svg{width:20px;height:20px;vertical-align:-4px}
+nav{display:flex;gap:6px;overflow-x:auto;max-width:900px;margin:14px auto 0;padding-bottom:0}
+nav button{flex:none;border:0;background:rgba(255,255,255,.18);color:#fff;font:800 15px Nunito,sans-serif;padding:12px 16px;border-radius:14px 14px 0 0;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--blue)}
+main{max-width:900px;margin:0 auto;padding:20px max(4vw,12px) 40px}
+.card{background:var(--paper);border-radius:20px;box-shadow:0 6px 24px rgba(35,72,216,.12);padding:22px 22px 26px 56px;position:relative;
+ background-image:linear-gradient(90deg,transparent 38px,#f4a3a0 38px,#f4a3a0 40px,transparent 40px),repeating-linear-gradient(transparent 0 33px,var(--line) 33px 34px)}
+.task{font-weight:700;color:#4a5578;margin:0 0 6px;font-size:16px}
+.word{font-size:clamp(44px,11vw,76px);font-weight:900;color:var(--blue);line-height:1.15;margin:8px 0 18px;letter-spacing:.02em;word-break:break-word}
+.word small{font-size:.4em;color:#4a5578;font-weight:800;display:block;letter-spacing:0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.opt{border:3px solid var(--line);background:#fff;color:var(--ink);font:800 20px Nunito,sans-serif;padding:14px 10px;border-radius:16px;cursor:pointer;min-height:60px;transition:transform .1s}
+.opt:hover{border-color:var(--blue)}
+.opt:active{transform:scale(.97)}
+.opt.ok{background:#e5f7ee;border-color:var(--green);color:var(--green)}
+.opt.no{background:#fdecec;border-color:var(--red);color:var(--red)}
+.opt:disabled{cursor:default}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.steps{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:12px}
+.step{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:16px;padding:8px 12px;font-weight:800}
+.step span.l{min-width:68px}
+.step button{width:48px;height:48px;border-radius:12px;border:0;background:var(--blue);color:#fff;font:900 26px Nunito,sans-serif;cursor:pointer}
+.step output{font-size:30px;font-weight:900;min-width:40px;text-align:center;color:var(--blue)}
+.go{border:0;background:var(--blue);color:#fff;font:900 19px Nunito,sans-serif;padding:14px 26px;border-radius:16px;cursor:pointer;min-height:52px}
+.go.next{background:var(--green)}
+.fb{margin-top:16px;border-radius:16px;padding:14px 16px;font-weight:700;display:none}
+.fb.show{display:block;animation:pop .25s ease-out}
+.fb.ok{background:#e5f7ee;color:#0e6a3e}.fb.no{background:#fdecec;color:#a3231d}
+.fb b{font-weight:900}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.tile{background:#fff;border:2px solid var(--line);border-radius:12px;padding:4px 8px;text-align:center;min-width:46px}
+.tile b{display:block;font-size:26px;color:var(--blue);font-weight:900}
+.tile i{font-style:normal;font-size:13px;font-weight:800;color:#4a5578;display:block}
+.tile.z{border-style:dashed;opacity:.8}.tile.two{border-color:var(--sun);background:#fff8de}
+.rule{background:var(--soft);border-radius:16px;padding:14px 18px;margin-top:18px;font-size:16px}
+.rule h2{font-size:18px;margin:0 0 6px;color:var(--blue)}
+.rule ul{margin:0;padding-left:20px}
+.bar{height:12px;background:var(--soft);border-radius:99px;overflow:hidden;margin:4px 0 14px}
+.bar div{height:100%;background:var(--sun);transition:width .3s}
+.res{font-size:clamp(40px,10vw,64px);font-weight:900;color:var(--blue);margin:6px 0}
+.mist{margin:10px 0 0;padding-left:20px}.mist li{margin-bottom:6px}
+.note{font-size:13px;color:#6a7395;margin-top:14px}
+@keyframes pop{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.fb.show{animation:none}.opt{transition:none}}
+@media(max-width:600px){.card{padding:18px 14px 22px 46px;background-image:linear-gradient(90deg,transparent 30px,#f4a3a0 30px,#f4a3a0 32px,transparent 32px),repeating-linear-gradient(transparent 0 33px,var(--line) 33px 34px)}.opt{font-size:18px}.step span.l{min-width:56px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <h1>Мовний тренажер</h1>
+  <div class="score" aria-live="polite"><span id="sc">0 з 0</span><span id="st">серія 0</span><span><svg viewBox="0 0 24 24"><path fill="#ffc928" d="M12 2l3 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.6 5.6 21.2l1.6-7.1L1.8 9.3 9 8.6z"/></svg> <span id="stars">0</span></span></div>
+ </div>
+ <nav role="tablist" id="tabs"></nav>
+</header>
+<main>
+ <div class="card" id="card"></div>
+ <div class="rule" id="rule"></div>
+ <p class="note">2 клас, «Інтелект України»: рід і число іменників, букви і звуки, перенос слів.</p>
+</main>
+<script>
+{
+const VOW='аеєиіїоуюя';
+const sp=s=>s.split(' ');
+const GW={
+ m:sp("стіл кіт олівець дуб день зошит м'яч сніг ключ кінь портфель тато вітер автобус лікар голуб"),
+ f:sp("книжка ручка школа мама сова зима ніч сіль осінь тінь миша парта хмара радість гуска подруга"),
+ n:sp("сонце вікно яблуко море поле село молоко озеро ім'я курча теля серце дерево небо"),
+ pl:sp("двері ножиці діти книжки олівці окуляри санки ворота яблука зошити коти квіти")
+};
+const GL={m:'він (мій)',f:'вона (моя)',n:'воно (моє)',pl:'вони (мої)'};
+const GX={m:w=>`Кажемо «мій ${w}» — це <b>він</b>, чоловічий рід.`,f:w=>`Кажемо «моя ${w}» — це <b>вона</b>, жіночий рід.`,n:w=>`Кажемо «моє ${w}» — це <b>воно</b>, середній рід.`,pl:w=>`Кажемо «мої ${w}» — це <b>вони</b>, множина. У множині рід не визначаємо.`};
+const ONLYPL=sp("двері ножиці окуляри санки ворота");
+const PAIRS=[["кіт","коти","кота","котик"],["стіл","столи","стола","столик"],["книжка","книжки","книжку","книжечка"],["вікно","вікна","вікном","віконце"],["яблуко","яблука","яблуком","яблучко"],["м'яч","м'ячі","м'яча","м'ячик"],["дитина","діти","дитини","дитя"],["вухо","вуха","вухом","вушко"],["зошит","зошити","зошитом","зошиток"],["день","дні","дня","днем"],["кінь","коні","коня","конем"],["сова","сови","сову","совеня"]];
+const LS=sp("яблуко їжак юшка день сіль кінь щука борщ джміль дзвоник м'яч п'ять пір'я мрія пісня земля кит лист ялинка моя країна щастя сім'я джерело кукурудза олень тінь ящик їжачок єнот йогурт льон ґудзик гуска");
+const PER=[
+ ["чайка","чай-ка",["ча-йка","ч-айка"],"Й не відриваємо від голосного — залишаємо в рядку."],
+ ["майка","май-ка",["ма-йка","майк-а"],"Й не відриваємо — залишаємо в рядку."],
+ ["зайчик","зай-чик",["за-йчик","з-айчик"],"Й не відриваємо — залишаємо в рядку."],
+ ["пальто","паль-то",["пал-ьто","п-альто"],"Ь не відриваємо від попередньої букви."],
+ ["письмо","пись-мо",["пис-ьмо","письм-о"],"Ь не відриваємо від попередньої букви."],
+ ["ходжу","хо-джу",["ход-жу","х-оджу"],"Дж — один звук, тому не розриваємо."],
+ ["ґудзик","ґу-дзик",["ґуд-зик","ґудз-ик"],"Дз — один звук, тому не розриваємо."],
+ ["джерело","дже-рело",["д-жерело","джер-ело"],"Дж — один звук, не розриваємо."],
+ ["ялинка","ялин-ка",["я-линка","ялинк-а"],"Одну букву не залишаємо в рядку і не переносимо."],
+ ["олівець","олі-вець",["о-лівець","олів-ець"],"Одну букву не залишаємо в рядку."],
+ ["вікно","вік-но",["в-ікно","вікн-о"],"Переносимо за складами, по одній букві не можна."],
+ ["ворона","во-рона",["вор-она","в-орона"],"Переносимо за складами: во-ро-на."],
+ ["мама","ма-ма",["м-ама","мам-а"],"Переносимо за складами: ма-ма."],
+ ["книга","кни-га",["к-нига","кн-ига"],"Переносимо за складами: кни-га."],
+ ["метелик","мете-лик",["метел-ик","м-етелик"],"Переносимо за складами: ме-те-лик."],
+ ["осінь","не можна",["о-сінь","ос-інь"],"О-сінь: одну букву не залишаємо, тому слово не переносимо."],
+ ["їжак","не можна",["ї-жак","їж-ак"],"Ї-жак: одну букву не залишаємо, тому не переносимо."],
+ ["учень","не можна",["у-чень","уч-ень"],"У-чень: одну букву не залишаємо, тому не переносимо."],
+ ["урок","не можна",["у-рок","ур-ок"],"У-рок: одну букву не залишаємо, тому не переносимо."],
+ ["кінь","не можна",["кі-нь","к-інь"],"Один склад — слово не переносимо."]
+];
+const RULES={
+ g:`<h2>Як визначити рід</h2><ul><li><b>він, мій</b> — чоловічий рід: стіл, кінь</li><li><b>вона, моя</b> — жіночий рід: книжка, сіль</li><li><b>воно, моє</b> — середній рід: сонце, ім'я</li><li><b>вони, мої</b> — це множина, рід не визначаємо</li></ul>`,
+ c:`<h2>Однина і множина</h2><ul><li><b>Однина</b> — один предмет: кіт, вікно</li><li><b>Множина</b> — багато: коти, вікна</li><li>Деякі слова бувають тільки в множині: двері, ножиці, санки</li></ul>`,
+ l:`<h2>Букви і звуки</h2><ul><li><b>Я, ю, є</b> — 2 звуки на початку слова, після голосного і після апострофа; після приголосного — 1 звук</li><li><b>Ї</b> — завжди 2 звуки, <b>Щ</b> — 2 звуки [шч]</li><li><b>Ь</b> — буква без звуку; апостроф — не буква</li><li><b>Дж, дз</b> — дві букви, один звук</li></ul>`,
+ p:`<h2>Перенос слів</h2><ul><li>Переносимо за складами</li><li>Одну букву не залишаємо в рядку і не переносимо</li><li><b>Й</b> і <b>ь</b> не відриваємо від попередньої букви</li><li><b>Дж, дз</b> (один звук) не розриваємо</li></ul>`,
+ x:`<h2>Самостійна</h2><ul><li>12 завдань з усіх тем, підказки — в кінці</li><li>Не поспішай: перевір словом «мій / моя / моє»</li></ul>`
+};
+const TABS=[["g","Він, вона, воно"],["c","Одна чи багато"],["l","Букви і звуки"],["p","Перенос"],["x","Самостійна"]];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+
+function analyse(w){
+ const u=[];const s=w.toLowerCase();
+ for(let i=0;i<s.length;i++){
+  const c=s[i],p=s[i-1];
+  if(c=="'"){u.push({t:"'",n:0,d:'не буква',ap:1});continue}
+  if(c=='д'&&(s[i+1]=='ж'||s[i+1]=='з')){u.push({t:c+s[i+1],n:1,d:'1 звук',l:2});i++;continue}
+  if(c=='ь'){u.push({t:c,n:0,d:'без звуку'});continue}
+  if(c=='щ'){u.push({t:c,n:2,d:'[шч]'});continue}
+  if(c=='ї'){u.push({t:c,n:2,d:'[йі]'});continue}
+  if('яює'.includes(c)){const two=i==0||VOW.includes(p)||p=="'";const m={я:'а',ю:'у',є:'е'}[c];u.push({t:c,n:two?2:1,d:two?`[й${m}]`:`[${m}]`});continue}
+  u.push({t:c,n:1,d:'1 звук'});
+ }
+ const letters=u.reduce((a,x)=>a+(x.ap?0:(x.l||1)),0),sounds=u.reduce((a,x)=>a+x.n,0);
+ return{u,letters,sounds};
+}
+function tilesHTML(a){return `<div class="tiles">${a.u.map(x=>`<div class="tile${x.n==0?' z':''}${x.n==2?' two':''}"><b>${x.t}</b><i>${x.d}</i></div>`).join('')}</div>`}
+
+/* генератори завдань */
+const gens={
+ g(){const k=pick(Object.keys(GW)),w=pick(GW[k]);
+  return{type:'ch',task:'Це він, вона, воно чи вони?',word:w,opts:['m','f','n','pl'].map(x=>({t:GL[x],ok:x==k})),ex:GX[k](w)+(w.endsWith('ь')&&k!='pl'?' Слова на -ь бувають і «він» (кінь), і «вона» (сіль) — перевір словом мій / моя.':''),fixed:1}},
+ c(){if(Math.random()<.5){const sg=Math.random()<.5,w=sg?pick([...GW.m,...GW.f,...GW.n]):pick(GW.pl);
+   return{type:'ch',task:'Один предмет чи багато?',word:w,opts:[{t:'однина (один)',ok:sg},{t:'множина (багато)',ok:!sg}],fixed:1,
+    ex:sg?`<b>${w}</b> — один, це однина.${w=='молоко'?' Молоко буває тільки в однині.':''}`:`<b>${w}</b> — багато, це множина.${ONLYPL.includes(w)?' Це слово буває тільки в множині.':''}`}}
+  const p=pick(PAIRS),rev=Math.random()<.35;
+  if(rev)return{type:'ch',task:'Багато → один. Як буде одне?',word:p[1],opts:shuf([{t:p[0],ok:1},{t:p[2],ok:0},{t:p[3],ok:0}]),ex:`Багато — <b>${p[1]}</b>, один — <b>${p[0]}</b>.`};
+  return{type:'ch',task:'Один → багато. Як буде багато?',word:p[0],opts:shuf([{t:p[1],ok:1},{t:p[2],ok:0},{t:p[3],ok:0}]),ex:`Один — <b>${p[0]}</b>, багато — <b>${p[1]}</b>.`}},
+ l(){const w=pick(LS);return{type:'ls',task:'Скільки в слові букв і скільки звуків?',word:w,a:analyse(w)}},
+ p(){const p=pick(PER);return{type:'ch',task:'Як правильно перенести слово?',word:p[0],opts:shuf([{t:p[1],ok:1},...p[2].map(t=>({t,ok:0}))]).sort((a,b)=>(a.t=='не можна')-(b.t=='не можна')).map(o=>o.t=='не можна'?{...o,t:'не можна перенести'}:o),ex:(p[1]=='не можна'?'':`Правильно: <b>${p[1]}</b>. `)+p[3]}}
+};
+
+/* стан */
+let mode='g',q=null,done=false,score={r:0,t:0,s:0},stars=0,exam=null,lc={b:0,z:0};
+try{stars=+localStorage.getItem('mt-stars')||0}catch(e){}
+const $=id=>document.getElementById(id),card=$('card');
+function upd(){$('sc').textContent=`${score.r} з ${score.t}`;$('st').textContent=`серія ${score.s}`;$('stars').textContent=stars;try{localStorage.setItem('mt-stars',stars)}catch(e){}}
+function mark(ok){score.t++;if(ok){score.r++;score.s++;stars++;if(score.s%5==0)stars+=2}else score.s=0;upd()}
+
+function render(){
+ const ex=exam?`<div class="bar"><div style="width:${exam.i/exam.qs.length*100}%"></div></div><p class="task">Завдання ${exam.i+1} з ${exam.qs.length}</p>`:'';
+ let body;
+ if(q.type=='ch')body=`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.t}</button>`).join('')}</div>`;
+ else{lc={b:0,z:0};body=`<div class="steps"><div class="step"><span class="l">Букв</span><button data-s="b-">−</button><output id="ob">0</output><button data-s="b+">+</button></div><div class="step"><span class="l">Звуків</span><button data-s="z-">−</button><output id="oz">0</output><button data-s="z+">+</button></div></div><button class="go" id="chk">Перевірити</button>`}
+ card.innerHTML=`${ex}<p class="task">${q.task}</p><div class="word">${q.word}</div>${body}<div class="fb" id="fb"></div>`;
+ done=false;
+}
+function feedback(ok,html){const fb=$('fb');fb.className='fb show '+(ok?'ok':'no');fb.innerHTML=html+`<div style="margin-top:12px"><button class="go next" id="nx">${exam&&exam.i==exam.qs.length-1?'Результат':'Далі'}</button></div>`;$('nx').focus()}
+function answerCh(i){if(done)return;done=true;const o=q.opts[i],ok=!!o.ok;
+ card.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(q.opts[j].ok)b.classList.add('ok');else if(j==i)b.classList.add('no')});
+ after(ok,q.ex)}
+function answerLs(){if(done)return;done=true;const a=q.a,ok=lc.b==a.letters&&lc.z==a.sounds;
+ card.querySelectorAll('.step button,#chk').forEach(b=>b.disabled=true);
+ after(ok,`Букв: <b>${a.letters}</b>, звуків: <b>${a.sounds}</b>.${tilesHTML(a)}`)}
+function after(ok,ex){mark(ok);
+ if(exam){exam.res.push({q,ok,ex});feedback(ok,ok?'<b>Правильно!</b>':'<b>Помилка.</b> Розберемо в кінці.');return}
+ feedback(ok,(ok?'<b>Молодець!</b> ':'<b>Майже!</b> ')+ex)}
+function next(){
+ if(exam){exam.i++;if(exam.i>=exam.qs.length)return finish();q=exam.qs[exam.i];return render()}
+ let n;do{n=gens[mode]()}while(q&&n.word==q.word);q=n;render()}
+function startExam(){const qs=[];['g','c','l','p'].forEach(k=>{const seen=new Set();while(seen.size<3){const n=gens[k]();if(!seen.has(n.word)){seen.add(n.word);qs.push(n)}}});exam={qs:shuf(qs),i:0,res:[]};q=exam.qs[0];render()}
+function finish(){const r=exam.res.filter(x=>x.ok).length,n=exam.res.length,bad=exam.res.filter(x=>!x.ok);
+ const grade=Math.round(r/n*12);
+ card.innerHTML=`<p class="task">Самостійну завершено</p><div class="res">${r} з ${n}</div><p style="font-weight:800">${r==n?'Чудово! Жодної помилки.':r>=n*.75?'Дуже добре! Подивись помилки нижче.':'Потренуйся ще трохи — і все вийде!'} Орієнтовно: ${grade} балів.</p>
+ ${bad.length?`<h3 style="color:var(--red);margin:14px 0 4px">Помилки</h3><ol class="mist">${bad.map(x=>`<li><b>${x.q.word}</b> — ${x.ex}</li>`).join('')}</ol>`:''}
+ <div style="margin-top:16px"><button class="go" id="again">Ще одна самостійна</button></div>`;
+ exam=null}
+function setMode(m){mode=m;$('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m==m));$('rule').innerHTML=RULES[m];
+ try{localStorage.setItem('mt-mode',m)}catch(e){}
+ exam=null;q=null;if(m=='x')startExam();else next()}
+
+$('tabs').innerHTML=TABS.map(([k,t])=>`<button role="tab" data-m="${k}">${t}</button>`).join('');
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
+card.addEventListener('click',e=>{const t=e.target;
+ if(t.classList.contains('opt'))return answerCh(+t.dataset.i);
+ if(t.dataset.s&&!done){const k=t.dataset.s[0],d=t.dataset.s[1]=='+'?1:-1;lc[k]=Math.max(0,Math.min(15,lc[k]+d));$(k=='b'?'ob':'oz').textContent=lc[k];return}
+ if(t.id=='chk')return answerLs();
+ if(t.id=='nx')return next();
+ if(t.id=='again')return startExam()});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&done&&$('nx')&&document.activeElement!=$('nx')){e.preventDefault();next()}});
+let m0='g';try{m0=localStorage.getItem('mt-mode')||'g'}catch(e){}
+upd();setMode(TABS.some(t=>t[0]==m0)?m0:'g');
+window.__analyse=analyse;window.__LS=LS;
+}
+</script>
+</body>
+</html>
